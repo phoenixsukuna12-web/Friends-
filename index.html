@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Just a note… for you</title>
+<meta name="claude:search" content="An interactive pocket scrapbook in lavender and kraft paper with a Paris theme. Tap or swipe to turn each page and read a series of heartfelt Hinglish notes, with a music-player card page and a thank-you ending.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&family=Dancing+Script:wght@600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#efe6f7;--bg2:#d9c9ef;--paper:#f6ecd8;--lav:#d6c4ee;--kraft:#ecd6b0;--ink:#2a2036;--accent:#7a5cb0;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1d1528;--bg2:#2e2144}}
+:root[data-theme="dark"]{--bg:#1d1528;--bg2:#2e2144}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{background:radial-gradient(circle at 30% 20%,var(--bg2),var(--bg));font-family:Kalam,"Segoe Print","Comic Sans MS",cursive;color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;overflow:hidden;user-select:none}
+.book{position:relative;width:min(92vw,420px);height:min(78dvh,640px);perspective:1600px}
+.book::before{content:"";position:absolute;left:-9px;top:14px;bottom:14px;width:22px;z-index:999;background:radial-gradient(circle at 50% 50%,#2a2036 0 4px,transparent 5px) 0 0/22px 30px repeat-y;pointer-events:none}
+.leaf{position:absolute;inset:0;transform-origin:left center;transition:transform .9s cubic-bezier(.5,.1,.2,1),opacity .4s .55s;background:radial-gradient(rgba(120,90,60,.12) 1px,transparent 1.5px) 0 0/9px 9px,var(--paper);border-radius:4px 14px 14px 4px;box-shadow:0 10px 30px rgba(40,20,70,.3);padding:26px 22px 26px 34px;display:flex;flex-direction:column;justify-content:center;gap:14px;overflow:hidden}
+.leaf.flipped{transform:rotateY(-115deg);opacity:0;pointer-events:none}
+.n{padding:14px 16px;font-size:clamp(14px,4.1vw,17px);line-height:1.55;border-radius:6px 14px 8px 12px;box-shadow:0 2px 6px rgba(60,30,90,.18);position:relative}
+.n.l{background:var(--lav);transform:rotate(-1.2deg)}
+.n.k{background:var(--kraft);transform:rotate(1deg)}
+.n.r{border-bottom:2px solid rgba(42,32,54,.55)}
+.n::before{content:"";position:absolute;top:-9px;left:40%;width:56px;height:16px;background:rgba(190,170,225,.65);transform:rotate(-3deg)}
+.script{font-family:"Dancing Script",cursive;font-size:clamp(34px,11vw,50px);line-height:1.1;text-align:center}
+.cover{align-items:center;text-align:center;background:radial-gradient(rgba(120,90,60,.1) 1px,transparent 1.5px) 0 0/9px 9px,linear-gradient(160deg,#d6c4ee,#efe0f7)}
+.cover small{font-size:15px;opacity:.75}
+.eiffel{width:120px;height:auto;stroke:var(--ink);fill:none;stroke-width:2;stroke-linecap:round}
+.pulse{animation:pulse 2s ease-in-out infinite}
+@keyframes pulse{50%{transform:translateX(6px);opacity:.5}}
+.player{background:#fff8ee;border-radius:16px;padding:16px;box-shadow:0 4px 14px rgba(60,30,90,.2);text-align:center}
+.disc{width:92px;height:92px;margin:0 auto 10px;border-radius:50%;background:conic-gradient(from 0deg,#7a5cb0,#e7b8d8,#f0d9a8,#7a5cb0);display:grid;place-items:center;font-size:34px;color:#fff;animation:spin 6s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.bars{display:flex;gap:4px;justify-content:center;align-items:flex-end;height:28px;margin:10px 0}
+.bars i{width:5px;background:var(--accent);border-radius:3px;animation:bar 1s ease-in-out infinite}
+.bars i:nth-child(2){animation-delay:.2s}.bars i:nth-child(3){animation-delay:.4s}.bars i:nth-child(4){animation-delay:.1s}.bars i:nth-child(5){animation-delay:.3s}
+@keyframes bar{0%,100%{height:6px}50%{height:26px}}
+.prog{height:4px;background:#d9ccec;border-radius:2px;overflow:hidden;margin:6px 0 12px}
+.prog b{display:block;height:100%;width:0;background:var(--accent);animation:p 18s linear infinite}
+@keyframes p{to{width:100%}}
+.end{align-items:center;text-align:center}
+.hearts span{position:absolute;bottom:-20px;color:#b57bd0;animation:up 6s linear infinite;opacity:0}
+@keyframes up{10%{opacity:.8}100%{transform:translateY(-640px) rotate(20deg);opacity:0}}
+button{font:inherit;background:var(--accent);color:#fff;border:0;border-radius:20px;padding:8px 18px;cursor:pointer}
+.dots{display:flex;gap:6px}
+.dots i{width:7px;height:7px;border-radius:50%;background:var(--ink);opacity:.25;transition:.3s}
+.dots i.on{opacity:.9;transform:scale(1.4);background:var(--accent)}
+.hint{font-size:13px;opacity:.65;color:var(--ink)}
+</style>
+</head>
+<body>
+<div class="book" id="book"></div>
+<div class="dots" id="dots"></div>
+<div class="hint">tap the right side to turn the page · left side to go back</div>
+<script>
+var E='<svg class="eiffel" viewBox="0 0 100 150"><path d="M50 5v28M44 33h12M40 33l-8 55M60 33l8 55M36 60h28M28 88h44M28 88l-16 58M72 88l16 58M12 146h14M74 146h14M36 88c4 22 10 22 14 36 4-14 10-14 14-36M32 88l18 36 18-36"/></svg>';
+var P=[
+'<div class="cover leaf-in">'+E+'<div class="script">Just a note…<br>for you</div><small>a little book, made with care ♡</small><small class="pulse">tap to open →</small></div>',
+'<div class="player"><div class="disc">♪</div><b>Preet Re</b><br><small>Darshan Raval</small><div class="bars"><i></i><i></i><i></i><i></i><i></i></div><div class="prog"><b></b></div><div>Some songs feel like you…</div><div style="margin-top:12px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><a href="https://open.spotify.com/search/Preet%20Re%20Darshan%20Raval" target="_blank" rel="noopener" style="background:#7a5cb0;color:#fff;text-decoration:none;border-radius:20px;padding:6px 14px;font-size:14px">▶ Spotify</a><a href="https://www.youtube.com/results?search_query=Preet+Re+Darshan+Raval" target="_blank" rel="noopener" style="background:#b57bd0;color:#fff;text-decoration:none;border-radius:20px;padding:6px 14px;font-size:14px">▶ YouTube</a></div></div><div class="n k">Promise kiya tha<br>to ab nibhana to padega hi na yll ♡</div>',
+'<div class="n k r">Or vaise bhi apke alava h hi kon<br>jise kuch bata skta hu 🙂</div><div class="n l">To haa maine throda overthink<br>kiya tha ofcourse ki aapne socha<br>tha aisa vaisa ki batau hi kyu<br>ya vo sab … But aa jata h yrr<br>kbhi kbhi unintentionally<br>I know na 🌸</div>',
+'<div class="n k">Apni intentions nhi hoti vaisi pr<br>fir bhi aa hi jata h mind mai yr<br>🙂 🌸 Issokiiiii</div><div class="n l">Haa mujhe frk padta h yr<br>aapne msg pe kaise react Kiya mujhe frk padta h<br>aapne sahi se khana khaya ya nhi mujhe frk padta h<br>Apko uncomfortable lgne ki baat to bhot hi badi h yr<br>Mujhe to is se bhi frk padta h ki aap bottle lene ke<br>liye neeche jhuke to kmr mai drd to nhi hua na 🙂</div>',
+'<div class="n k">Are mtlb weak nhi keh rha 🙂<br>Words nhi emotions smjho 🙂<br>Hdd hi h mtlb 😎<br>Gadha hu smjh rkha h bilkul hi 🙂💔</div><div class="n l">Emotional talks ke beech<br>mazak kr deta hu 🙂💔<br>Khi mai bhavya to nhi🙂🌸<br>Kyu krte ho yll chinta<br>Khi ni jane wala mai 🌸</div>',
+'<div class="n k">Mujhe bhot acha lgta h jab aap kuch bhi<br>batate ho Nhi bhi ho kuch bhi batane<br>ke liye to bhi bas baat krte ho na mujhe<br>bhot acha lgta h yr sachme 🙂</div>',
+'<div class="n l">Kyu nhi krunga yr mai wait 🙂<br>I know aap hamesha time nhi nikal skte<br>Hamesha same mood mai baat nhi kr skte<br>Hamesha same opinion nhi rkh skte<br>Pr maine aapse dosti sirf ek achi bhavya se nhi ki yr<br>Maine uss hrr bhavya se ki h jo apke andr h<br>Chahe gussa h chahe drd h chahe khushi h 🙂🌸<br>Kuch bhi ho yr mujhe frk ni padta 🙂</div>',
+'<div class="n k">Haa beech mai throda apna kbhi kbhi<br>misunderstanding overthinking ki vjeh se<br>idhar udhar ho jata h yr. 🙂 🌸<br>Lekin hain na apan ek dusre ke liye<br>Atleast jab tak hain tab tak koi bhi<br>issue nhi ayega yr 🙂 🌸</div>',
+'<div class="n k">Mai chahta hu ki krte rho aap mujhse share 🙂<br>Sorry agr maine kuch zyada ya glt bol diya ho to sachme<br>And aapne jo bhi kuch socha na usme apki koi glti nhi h yr🙂<br>Misunderstanding ho hi jati h na<br>Mujhe bhi to hoti hi h na 🙂🌸</div>',
+'<div class="n l">Goli leli na ?<br>And pta h mujhe bhot acha lga 🙂<br>Jab apan vo moments re create<br>kr rhe the mujhe bhot acha lga,<br>Mujhe vo sab bhi bhot acha lga<br>jab mujhe yaad ni tha pr apko tha 🙂<br>Ki aapke liye vo baat itni important h<br>mujhe sachme express nhi kr skta yr🙂🌸</div>',
+'<div class="end"><div class="hearts"><span style="left:10%;animation-delay:0s">♡</span><span style="left:35%;animation-delay:1.5s">♡</span><span style="left:60%;animation-delay:3s">♡</span><span style="left:85%;animation-delay:4.5s">♡</span></div>'+E+'<div class="script">Sachme<br>thankieww yll ♡</div><small>— the end of this little note —</small><button id="again">read again</button></div>'
+];
+var B=document.getElementById('book'),D=document.getElementById('dots'),i=0,L=[],T=[];
+P.forEach(function(h,k){var d=document.createElement('div');d.className='leaf'+(k==0||k==P.length-1?' cover':'');d.style.zIndex=P.length-k;d.innerHTML=h;B.appendChild(d);L.push(d);var t=document.createElement('i');D.appendChild(t);T.push(t)});
+function go(n){i=Math.max(0,Math.min(P.length-1,n));L.forEach(function(l,k){l.classList.toggle('flipped',k<i)});T.forEach(function(t,k){t.classList.toggle('on',k==i)});try{if(navigator.vibrate)navigator.vibrate(8)}catch(e){}}
+B.addEventListener('click',function(e){if(e.target.closest('a'))return;var r=B.getBoundingClientRect();go(e.clientX-r.left>r.width*.38?i+1:i-1)});
+var sx=0;B.addEventListener('touchstart',function(e){sx=e.touches[0].clientX},{passive:true});
+B.addEventListener('touchend',function(e){var dx=e.changedTouches[0].clientX-sx;if(Math.abs(dx)>50){go(dx<0?i+1:i-1);e.preventDefault()}});
+document.addEventListener('keydown',function(e){if(e.key=='ArrowRight')go(i+1);if(e.key=='ArrowLeft')go(i-1)});
+document.getElementById('again').addEventListener('click',function(e){e.stopPropagation();go(0)});
+go(0);
+</script>
+</body>
+</html>
