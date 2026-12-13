@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tere liye, taaron mein ✦</title>
+<meta name="claude:search" content="An interactive night sky. Tap each glowing star to read a hidden message; opened stars turn gold and join into a constellation. A moon holds the first message, and a final star appears once all fifteen are read. Paris Eiffel Tower silhouette on the horizon.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&family=Dancing+Script:wght@600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--gold:#ffd36b;--ink:#f4ecff;box-sizing:border-box}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{background:linear-gradient(#0a0720 0%,#1c1240 55%,#4a2c6d 100%);color:var(--ink);font-family:Kalam,"Segoe Print","Comic Sans MS",cursive;overflow:hidden;position:relative;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+#sky{position:absolute;inset:0}
+.bg i{position:absolute;width:2px;height:2px;background:#fff;border-radius:50%;opacity:.5;animation:tw 3s ease-in-out infinite}
+@keyframes tw{50%{opacity:.1}}
+svg.lines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+svg.lines polyline{fill:none;stroke:var(--gold);stroke-width:1.2;stroke-dasharray:4 4;opacity:.7;vector-effect:non-scaling-stroke}
+.eif{position:absolute;bottom:0;right:4%;width:34%;max-width:170px;opacity:.28;stroke:#e7d6ff;fill:none;stroke-width:1.6;pointer-events:none}
+.s{position:absolute;width:46px;height:46px;margin:-23px 0 0 -23px;background:none;border:0;color:#fff;font-size:28px;cursor:pointer;text-shadow:0 0 10px #b9a3ff,0 0 22px #8f6fff;animation:tw2 2.6s ease-in-out infinite}
+@keyframes tw2{50%{transform:scale(.8);opacity:.6}}
+.s.d{color:var(--gold);text-shadow:0 0 12px #ffb938,0 0 26px #ff9a1f;animation:none}
+.s small{position:absolute;left:0;right:0;bottom:-4px;font:700 11px Kalam,sans-serif;opacity:0}
+.s.d small{opacity:.9}
+.moon{position:absolute;left:5%;top:4%;background:none;border:0;color:var(--ink);font:inherit;font-size:14px;text-align:center;cursor:pointer;animation:glow 2.4s ease-in-out infinite}
+.moon b{display:block;font-size:44px;filter:drop-shadow(0 0 12px #fff6c0)}
+@keyframes glow{50%{opacity:.6}}
+#top{position:absolute;right:5%;top:5%;font-size:15px;text-align:right;opacity:.9}
+#hint{position:absolute;left:0;right:0;top:19%;text-align:center;font-size:14px;opacity:.7;pointer-events:none}
+#fin{position:absolute;left:50%;top:91%;transform:translate(-50%,-50%);background:none;border:0;color:var(--gold);font:inherit;font-size:16px;text-align:center;opacity:0;pointer-events:none;transition:opacity 2s;cursor:pointer}
+#fin b{display:block;font-size:54px;text-shadow:0 0 18px #ffb938,0 0 40px #ff9a1f;animation:big 1.8s ease-in-out infinite}
+#fin.on{opacity:1;pointer-events:auto}
+@keyframes big{50%{transform:scale(1.2)}}
+.shoot{position:absolute;top:10%;left:-10%;width:90px;height:2px;background:linear-gradient(90deg,transparent,#fff);transform:rotate(25deg);opacity:0;animation:sh 9s linear infinite 3s}
+@keyframes sh{0%{opacity:1;transform:translate(0,0) rotate(25deg)}8%{opacity:0;transform:translate(130vw,60vh) rotate(25deg)}100%{opacity:0}}
+#ov{position:fixed;inset:0;background:rgba(8,4,24,.72);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;padding:20px;z-index:10}
+#ov.on{display:flex}
+.card{width:min(100%,440px);max-height:78dvh;overflow:auto;background:linear-gradient(160deg,rgba(80,52,140,.85),rgba(40,24,80,.92));border:1px solid rgba(255,211,107,.5);border-radius:20px;padding:22px 22px 18px;box-shadow:0 0 40px rgba(150,110,255,.35);animation:pop .35s ease}
+@keyframes pop{from{transform:scale(.85);opacity:0}}
+.card h3{margin:0 0 10px;font:600 28px "Dancing Script",cursive;color:var(--gold)}
+.card p{margin:0 0 16px;font-size:clamp(16px,4.4vw,19px);line-height:1.65;white-space:pre-line}
+.card button{font:inherit;background:var(--gold);color:#2a1a4a;border:0;border-radius:20px;padding:7px 20px;cursor:pointer;font-weight:700}
+</style>
+</head>
+<body>
+<div class="bg" id="bg"></div>
+<div class="shoot"></div>
+<svg class="lines" viewBox="0 0 100 100" preserveAspectRatio="none"><polyline id="pl" points=""/></svg>
+<svg class="eif" viewBox="0 0 100 150"><path d="M50 5v28M44 33h12M40 33l-8 55M60 33l8 55M36 60h28M28 88h44M28 88l-16 58M72 88l16 58M12 146h14M74 146h14M36 88c4 22 10 22 14 36 4-14 10-14 14-36M32 88l18 36 18-36"/></svg>
+<div id="sky"></div>
+<button class="moon" id="moon"><b>🌙</b>pehle ye padho</button>
+<div id="top">✦ <span id="c">0</span> / 15</div>
+<div id="hint">har taare ko chhuo ✦</div>
+<button id="fin"><b>✦</b>last taara</button>
+<div id="ov"><div class="card"><h3 id="t"></h3><p id="x"></p><button id="cl">close ✕</button></div></div>
+<script>
+var MOON=`Ittu se bache pe itta bhoj h btao
+Ye bhi koi baat hui
+🙂Kaise h bhagwan ji
+Saari Khushiyan ek sath hi denge lgta h
+🙂Sorry uss emoji ko use krne ke liye yr
+Really sorry 
+Mujhe baat kr leni chahiye thi aapse 
+🙂🌸Or thaniew apka apne smjha 
+Or sab kuch sort kr liya apan ne mil ke
+Bhot acha laga
+Hamesha kr lenge aise hi
+Or na apki overthinking 🙂
+Hone do it's okay hu na mai
+🙂🤚🏻Roz reassure krne ke liye hu mai yhi pe
+🙂Kha jaunga yrr 
+Do kaan ke neeche marna ek dam jhatak
+🙂🔪 Or kon bola aap ache nhi ho
+🙂🔪🔪🔪Kbhi mere pov se dekho
+🙂🔪Nhi zyada taarif ni krunga chinta nhi kro
+🙂Last taarif h ye
+🙂🙂 Vishwas rkho`;
+var M=[
+`Itta understanding aaj tak koi h hi nhi 🙂`,
+`Feelings sirf smjhte hi nhi blki unki kdr bhi krte ho
+Hrr koi nhi kr skta yrr `,
+`Sachme bhot ache se baat krte ho aap sabse hi yrr`,
+`🙂 Hamesha bas apne logo ko khush krne mai lge rhete ho
+Khudki cheezein sari sacrifice krdo chahe lekin dusron ke chahre pe ek smile apka din bana deti h`,
+`Jo apne saha aap nhi chahte ki koi pr vo sahe
+🙂 Isiliye kbhi kisi ko lonely feel nhi krvate aap`,
+`Itne busy schedules mai bhi sabke liye time nikalte ho yrr aap
+Didi bhi h mummy bhi h bhai bhi h syllabus bhi h drr bhi h cramps bhi h pcod bhi h overthinking bhi h dreams bhi h itnaaa kuch hone ke baad bhi bas dusron ka hi schote ho yr aap`,
+`🙂 Aap chahe dusron ke liye kitna bhi krlo lekin return mai kbhi expectations nhi rkhte 
+I know ki aap bhi sab kuch chahte ho pr expectations nhi rkhte 
+I know you yr`,
+`🙂 Apne close logo ke hrr action se apko frk padta h 
+Ki khana khaya health kaisi h sab kuch chahe aap kaise bhi ho`,
+`Kbhi appreciation nhi lete
+🙂 Itta kuch krte ho aap sabke liye lekin to bhi yhi sochte rehte ho ki kuch nhi kiya aapne`,
+`Haa throda drte ho prr ho bhot hi zyada strong 🙂`,
+`Sara guilt chahe khud pe lelo lekin kbhi ye nhi sochte ki aapka bhi to mood khrb ho skta h aap bhi to insaan ho na yr 🙂`,
+`Chote chote efforts se bhot khush ho jate ho 🙂
+Jaise abhi dekho
+Kaise khush khush hore ho ek dam
+🙂 Aise hi ache lgte ho 
+🙂🤟🏻 Natural glow`,
+`🙂 I know aapko bhi Mann hota h ki koi aapke kaam ko bhi appreciate kre koi ye bole ki I proud of you 
+I know `,
+`🙂 Itte mature ho ki dusre kya soch rhe h and kya sochenge pta chal jata h apko`,
+`Itta sab kuch hone ke baad bhi 🙂 aunty ke dream ko apna bana ke uspe focused ho 
+🙂 Kya hi yrr aap sachme
+🙂🌸 Ek dam great person yrr`];
+var FIN=`🙂 Taarif to bhot saari krni thi
+Lekin abhi apka paper h na
+🙂 Zyada time waste nhi Krna chahta mai apka
+
+
+Best of luck yr 🙂🌸`;
+var POS=[[18,24],[50,28],[80,23],[30,36],[68,38],[14,48],[46,47],[84,50],[28,60],[62,59],[80,68],[14,72],[46,71],[70,79],[28,82]];
+var sky=document.getElementById('sky'),ov=document.getElementById('ov'),done={},path=[],n=0;
+var bg=document.getElementById('bg');for(var j=0;j<70;j++){var d=document.createElement('i');d.style.left=Math.random()*100+'%';d.style.top=Math.random()*100+'%';d.style.animationDelay=Math.random()*3+'s';bg.appendChild(d)}
+function show(t,x){document.getElementById('t').textContent=t;document.getElementById('x').textContent=x;ov.classList.add('on');try{if(navigator.vibrate)navigator.vibrate(10)}catch(e){}}
+POS.forEach(function(p,k){var b=document.createElement('button');b.className='s';b.style.left=p[0]+'%';b.style.top=p[1]+'%';b.style.animationDelay=(Math.random()*2)+'s';b.innerHTML='✦<small>'+(k+1)+'</small>';
+b.onclick=function(){show('✦ taara '+(k+1),M[k]);if(!done[k]){done[k]=1;n++;b.classList.add('d');path.push(p[0]+','+p[1]);document.getElementById('pl').setAttribute('points',path.join(' '));document.getElementById('c').textContent=n;if(n==15){document.getElementById('hint').textContent='ek taara aur… neeche ✦';document.getElementById('fin').classList.add('on')}}};
+sky.appendChild(b)});
+document.getElementById('moon').onclick=function(){show('🌙 pehle ye',MOON)};
+document.getElementById('fin').onclick=function(){show('✦ last taara',FIN)};
+document.getElementById('cl').onclick=function(){ov.classList.remove('on')};
+ov.onclick=function(e){if(e.target===ov)ov.classList.remove('on')};
+</script>
+</body>
+</html>
